@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Naturale Charms · Jewellery kiosk, Kuala Lumpur</title>
+<meta name="description" content="Naturale Charms — premium earrings on silver posts, genuine pearls, rings, press-on nails and hair accessories. A mall jewellery kiosk in Kuala Lumpur. Message us on WhatsApp to order.">
+<meta property="og:title" content="Naturale Charms">
+<meta property="og:description" content="Premium earrings, genuine pearls, and trend pieces updated with every fashion wave. Message us on WhatsApp to order.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+
+<!-- Motion stack (PRD §3, amended Jul 28): GSAP + ScrollTrigger + Lenis, deferred for Lighthouse. -->
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/lenis@1.1.14/dist/lenis.min.js"></script>
+<script defer src="products.js"></script>
+
+<style>
+  :root{
+    --espresso:#241812; --espresso2:#2E1F15; --cream:#F7F2EA; --cream-dim:#D9CDBC;
+    --brown:#6B4A33; --brass:#C9A25E; --brass-dim:#8C6A3E; --pink:#E8336E; --pearl:#EDE6DA;
+    --ink:#3E2A1E; --muted:#6E5B49;
+    --serif:'Cormorant Garamond',Georgia,serif; --sans:'Jost',system-ui,sans-serif;
+    --gold:linear-gradient(180deg,#E9CD8B 0%,#C9A25E 45%,#8C6A3E 100%);
+    /* fractal-noise grain, used on dark sections */
+    --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:auto}
+  body{background:var(--cream);color:var(--ink);font-family:var(--sans);font-weight:300;overflow-x:hidden}
+  a{color:inherit}
+  img{max-width:100%;display:block}
+
+  .gold{background:var(--gold);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+  /* soft grain wash for dark sections */
+  .grain{position:relative}
+  /* static overlay, fixed opacity, no blend mode (§5a rule 6) */
+  .grain::after{content:"";position:absolute;inset:0;pointer-events:none;background-image:var(--grain);
+    opacity:.045;z-index:1}
+  .grain > *{position:relative;z-index:2}
+
+  /* ---- buttons ---- */
+  /* §5a rule 1: animate only transform/opacity — shadow is static, not transitioned */
+  .btn{display:inline-block;text-decoration:none;font-family:var(--sans);font-size:14px;
+    letter-spacing:.12em;text-transform:uppercase;padding:16px 38px;border-radius:40px;cursor:pointer;
+    transition:transform .35s cubic-bezier(.16,1,.3,1), background .3s ease}
+  .btn-pink{background:var(--pink);color:#fff;box-shadow:0 8px 20px rgba(232,51,110,.26)}
+  .btn-pink:hover{background:#c92259;transform:translateY(-2px)}
+
+  /* ================= HERO (composition ported from hero-reference.html) ================= */
+  .stage{height:260vh;position:relative;background:var(--espresso)}
+  .hero{position:relative;height:100vh;overflow:hidden;background:var(--espresso);
+    background-image:radial-gradient(ellipse 60% 45% at 50% 38%, rgba(201,162,94,.16), transparent 70%);}
+  .vignette{position:absolute;inset:0;background:radial-gradient(ellipse 100% 90% at 50% 50%, transparent 55%, rgba(0,0,0,.45) 100%);pointer-events:none;z-index:3}
+  /* static grain, no blend mode over the animated pieces (§5a rule 6) */
+  .hero::after{content:"";position:absolute;inset:0;background-image:var(--grain);opacity:.045;pointer-events:none;z-index:3}
+
+  .piece{position:absolute;will-change:transform;pointer-events:none;top:0;left:0}
+  .piece .drift{position:relative;animation:drift 7s ease-in-out infinite alternate}
+  .piece:nth-child(2n) .drift{animation-duration:9s;animation-delay:-3s}
+  .piece:nth-child(3n) .drift{animation-duration:11s;animation-delay:-5s}
+  @keyframes drift{from{transform:translate(0,-8px) rotate(-2deg)}to{transform:translate(0,10px) rotate(2.5deg)}}
+  /* §5a rule 2: NO per-frame filter:drop-shadow. Shadow is a static pseudo-element;
+     its opacity rides the piece's opacity fade (set in JS), so it's never recomputed. */
+  .piece img{display:block;position:relative;z-index:1}
+  .piece .drift::after{content:"";position:absolute;left:50%;top:64%;width:62%;height:24%;
+    transform:translateX(-50%);border-radius:50%;z-index:0;pointer-events:none;
+    background:radial-gradient(ellipse at center, rgba(0,0,0,.5) 0%, rgba(0,0,0,0) 70%)}
+
+  .hero-copy{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;z-index:5;pointer-events:none;padding:0 20px}
+  .kicker{font-family:var(--sans);font-size:13px;letter-spacing:.42em;text-transform:uppercase;color:var(--brass);margin-bottom:22px}
+  h1{font-family:var(--serif);font-weight:700;font-size:clamp(36px,12vw,148px);line-height:1;color:var(--cream);
+    letter-spacing:.07em;text-transform:uppercase}
+  /* each line lives in a clip window for the mask reveal */
+  .line{display:block;overflow:hidden;padding:.04em 0}
+  .line > span{display:block}
+  h1 .charms{font-size:clamp(20px,4.2vw,60px);letter-spacing:.42em;font-weight:700;margin-top:16px}
+  .hero-sub{max-width:54ch;color:var(--cream-dim);font-size:18px;line-height:1.7;margin-top:26px;text-wrap:pretty}
+  .hero-cta{pointer-events:auto;margin-top:30px}
+  .scroll-hint{position:absolute;bottom:26px;left:50%;transform:translateX(-50%);color:var(--cream-dim);font-size:11px;
+    letter-spacing:.3em;text-transform:uppercase;z-index:5;transition:opacity .5s}
+  .scroll-hint::after{content:"";display:block;width:1px;height:34px;background:var(--brass);margin:10px auto 0;
+    animation:pulse 1.8s ease-in-out infinite}
+  @keyframes pulse{0%,100%{opacity:.25}50%{opacity:1}}
+  .scroll-hint.hide{opacity:0}
+  #debug{position:fixed;top:8px;left:8px;z-index:99;background:rgba(0,0,0,.7);color:#7CFF9B;
+    font-family:monospace;font-size:12px;padding:6px 10px;border-radius:6px;display:none}
+
+  /* ================= marquee strip ================= */
+  .marquee{background:var(--espresso2);overflow:hidden;padding:20px 0;white-space:nowrap;
+    border-top:1px solid rgba(201,162,94,.2);border-bottom:1px solid rgba(201,162,94,.2)}
+  .marquee .track{display:inline-flex;will-change:transform}
+  .marquee .item{font-family:var(--serif);font-style:italic;font-size:30px;letter-spacing:.02em;padding:0 28px}
+  .marquee .dot{color:var(--brass-dim);padding:0 6px;align-self:center}
+
+  /* ================= shared body section shell ================= */
+  .section{padding:88px 24px}
+  .wrap{max-width:1100px;margin:0 auto}
+  .eyebrow{font-size:14px;font-weight:500;letter-spacing:.28em;text-transform:uppercase;color:#C8194F;margin-bottom:16px;text-align:center}
+  .mask{display:block;overflow:hidden}
+  .section h2{font-family:var(--serif);font-weight:700;font-size:clamp(32px,7.5vw,88px);margin-bottom:14px;color:var(--espresso2);text-align:center;text-wrap:balance}
+  .lede{max-width:58ch;margin:0 auto 46px;color:var(--muted);font-size:18px;line-height:1.7;text-align:center;text-wrap:pretty}
+
+  /* ---- category row ---- */
+  .cats{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
+  .cat{text-decoration:none;font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--brown);
+    border:1px solid var(--cream-dim);border-radius:40px;padding:15px 26px;background:#fff;
+    transition:transform .3s cubic-bezier(.16,1,.3,1), border-color .3s ease, color .3s ease}
+  .cat:hover{border-color:var(--brass);color:var(--espresso2);transform:translateY(-2px)}
+
+  /* ---- catalog grid ---- */
+  .cat-block{margin-bottom:56px;scroll-margin-top:24px}
+  .cat-head{font-family:var(--serif);font-size:34px;font-weight:700;color:var(--espresso2);text-align:left;margin-bottom:22px;
+    padding-bottom:10px;border-bottom:1px solid var(--cream-dim);letter-spacing:.02em}
+  .grid{display:flex;flex-wrap:wrap;gap:22px;justify-content:center}
+  .grid > .cardp{flex:1 1 220px;max-width:360px}
+  /* §5a rule 1: card hover animates transform only. The base shadow is static; the
+     deeper "lift" shadow is a pseudo-element faded in with opacity (not an animated box-shadow). */
+  .cardp{background:#fff;border-radius:14px;position:relative;
+    box-shadow:0 2px 6px rgba(45,31,21,.05), 0 12px 30px rgba(45,31,21,.06);
+    display:flex;flex-direction:column;transition:transform .4s cubic-bezier(.16,1,.3,1)}
+  .cardp:hover{transform:translateY(-5px)}
+  .cardp::after{content:"";position:absolute;inset:0;border-radius:14px;z-index:-1;pointer-events:none;opacity:0;
+    box-shadow:0 6px 14px rgba(45,31,21,.09), 0 24px 46px rgba(45,31,21,.16);transition:opacity .4s ease}
+  .cardp:hover::after{opacity:1}
+  .cardp .thumb{position:relative;aspect-ratio:5/6;background:#F1E7D7;overflow:hidden;border-radius:14px 14px 0 0}
+  .cardp .thumb img{width:100%;height:100%;object-fit:cover;will-change:transform;transition:transform .6s cubic-bezier(.16,1,.3,1)}
+  .cardp:hover .thumb img{transform:scale(1.05)}
+  /* glossy sheen sweep — lives inside the clipped thumb so the card needs no overflow:hidden */
+  .cardp .thumb::before{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;opacity:0;
+    background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.35) 50%,transparent 70%);
+    will-change:transform,opacity;transform:translateX(-60%);transition:opacity .4s ease}
+  .cardp:hover .thumb::before{opacity:1;transform:translateX(60%);transition:transform .9s ease, opacity .4s ease}
+  .badge{position:absolute;top:12px;left:12px;z-index:2;font-size:10px;letter-spacing:.12em;text-transform:uppercase;
+    color:#fff;background:var(--espresso2);padding:5px 10px;border-radius:20px}
+  .badge.bestseller{background:var(--brass-dim)}
+  .badge.new{background:var(--brown)}
+  .badge.sale{background:var(--pink)}
+  .cardp .body{padding:16px 16px 18px;display:flex;flex-direction:column;gap:12px;flex:1}
+  .cardp .name{font-family:var(--serif);font-size:22px;color:var(--espresso2);line-height:1.2}
+  .cardp .row{display:flex;align-items:center;justify-content:space-between;margin-top:auto}
+  .price{background:var(--pink);color:#fff;font-size:15px;letter-spacing:.04em;padding:8px 14px;border-radius:20px;font-weight:500}
+  .cardp .ask{font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:#fff;background:var(--espresso2);
+    text-decoration:none;padding:14px 18px;border-radius:40px;transition:background .3s ease,transform .3s ease}
+  .cardp .ask:hover{background:var(--brown);transform:translateY(-1px)}
+
+  /* ---- services strip ---- */
+  .svc-section{background:var(--espresso2);color:var(--cream)}
+  .svc-section .eyebrow{color:var(--brass)}
+  .svc-section h2{color:var(--cream)}
+  .svc-section .lede{color:var(--cream-dim)}
+  .svcs{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:18px;align-items:start}
+  .svc{background:rgba(255,255,255,.04);border:1px solid rgba(201,162,94,.25);border-radius:14px;padding:26px 22px;
+    transition:transform .4s cubic-bezier(.16,1,.3,1),border-color .4s ease}
+  .svc:hover{transform:translateY(-4px);border-color:var(--brass)}
+  .svc h3{font-family:var(--serif);font-size:clamp(22px,4vw,30px);font-weight:700;margin-bottom:10px;color:var(--cream)}
+  .svc p{font-size:15px;line-height:1.65;color:var(--cream-dim)}
+
+  /* ---- order / contact band (dark bookend, mirrors the hero) ---- */
+  .order{background:var(--espresso);color:var(--cream);text-align:center;
+    background-image:radial-gradient(ellipse 60% 60% at 50% 40%, rgba(201,162,94,.12), transparent 70%)}
+  .order .eyebrow{color:var(--brass)}
+  .order h2{color:var(--cream)}
+  .order .lede{color:var(--cream-dim)}
+  .order .ctas{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin-top:6px}
+  .order .ig{display:inline-block;text-decoration:none;font-size:14px;letter-spacing:.12em;text-transform:uppercase;
+    color:var(--cream);border:1.5px solid rgba(255,255,255,.6);border-radius:40px;padding:16px 38px;
+    transition:border-color .3s ease,color .3s ease,transform .35s cubic-bezier(.16,1,.3,1)}
+  .order .ig:hover{border-color:var(--brass);color:var(--brass);transform:translateY(-2px)}
+  .order .loc{margin-top:26px;color:var(--brass);font-size:14px;letter-spacing:.06em}
+
+  /* ---- footer ---- */
+  footer{background:var(--espresso);color:var(--cream-dim);text-align:center;padding:44px 24px 54px;
+    border-top:1px solid rgba(201,162,94,.15)}
+  footer .mark{font-family:var(--serif);font-size:clamp(22px,5.5vw,34px);font-weight:700;letter-spacing:.22em;text-transform:uppercase;margin-bottom:10px}
+  footer .materials{font-size:13px;letter-spacing:.06em;line-height:1.9;max-width:640px;margin:0 auto 16px;text-wrap:pretty}
+  footer .fine{font-size:11px;letter-spacing:.1em;opacity:.6}
+
+  /* ---- desktop custom cursor (§5a rule 1: opacity + GSAP transform only; rule 8: fixed, no-hit) ---- */
+  .cursor{position:fixed;top:0;left:0;width:26px;height:26px;border:1.5px solid var(--brass);border-radius:50%;
+    pointer-events:none;z-index:100;opacity:0;transition:opacity .3s ease, background-color .25s ease}
+  .cursor.on{opacity:.9}
+  .cursor.grow{background:rgba(201,162,94,.14)}
+  /* rule 8: never show the ring on touch / coarse-pointer devices */
+  @media (hover:none),(pointer:coarse){.cursor{display:none}}
+  /* hide the OS arrow cursor on fine-pointer devices so only the brass ring shows;
+     restore text/input cursor on editable elements */
+  @media (pointer:fine){
+    body{cursor:none}
+    input,textarea,select,[contenteditable]{cursor:text}
+  }
+
+  /* ---- mobile layout ---- */
+  @media (max-width:640px){
+    .section{padding:60px 20px}
+    .kicker{letter-spacing:.22em}
+    .hero-sub{font-size:16px}
+    .marquee .item{font-size:22px}
+    .lede{font-size:16px;margin-bottom:32px}
+    .cat{padding:12px 20px}
+    .cat-head{font-size:26px}
+    .cardp .name{font-size:19px}
+    .order .ctas{flex-direction:column;align-items:center}
+    .btn{padding:14px 32px}
+  }
+
+  /* ---- reduced motion: everything static & usable ---- */
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto}
+    .piece .drift,.scroll-hint::after,.marquee .track{animation:none}
+    .cursor{display:none}
+  }
+</style>
+</head>
+<body>
+
+<div id="debug">p = 0.000</div>
+<div class="cursor" id="cursor" aria-hidden="true"></div>
+
+<!-- ============================= HERO ============================= -->
+<div class="stage" id="stage">
+  <section class="hero" id="hero">
+    <div id="pieces"></div>
+    <div class="vignette"></div>
+    <div class="hero-copy">
+      <div class="kicker" id="hero-kicker">Mall kiosk · Kuala Lumpur</div>
+      <h1>
+        <span class="line"><span class="l1">Naturale</span></span>
+        <span class="line charms"><span class="l2 gold">Charms</span></span>
+      </h1>
+      <p class="hero-sub" id="hero-sub">Premium earrings on silver posts, genuine pearls, and trend pieces updated with every fashion wave.</p>
+      <a class="btn btn-pink hero-cta" id="hero-cta" href="#catalog">Shop the collection</a>
+    </div>
+    <div class="scroll-hint" id="scroll-hint">Scroll</div>
+  </section>
+</div>
+
+<!-- ========================= MARQUEE STRIP ======================== -->
+<div class="marquee grain" id="marquee" aria-hidden="true">
+  <div class="track" id="marquee-track"></div>
+</div>
+
+<!-- ========================= CATEGORY ROW ========================= -->
+<section class="section" id="categories">
+  <div class="wrap">
+    <div class="eyebrow">Browse by</div>
+    <h2 class="reveal-h"><span class="mask"><span>What we make</span></span></h2>
+    <p class="lede">Little pieces for every day and every fashion wave. Tap a category to jump to it.</p>
+    <div class="cats" id="cat-row"></div>
+  </div>
+</section>
+
+<!-- ============================ CATALOG =========================== -->
+<section class="section" id="catalog" style="padding-top:0">
+  <div class="wrap">
+    <div class="eyebrow">From the display wall</div>
+    <h2 class="reveal-h"><span class="mask"><span>Quietly loved pieces</span></span></h2>
+    <p class="lede">All silver posts. Genuine pearls, cubic zirconia &amp; crystal, jade and 14K gold plated. See one you like? Message us and we'll set it aside.</p>
+    <div id="catalog-body"></div>
+  </div>
+</section>
+
+<!-- ======================== SERVICES STRIP ======================= -->
+<section class="section svc-section grain" id="services">
+  <div class="wrap">
+    <div class="eyebrow">At the kiosk</div>
+    <h2 class="reveal-h"><span class="mask"><span>More than the shelf</span></span></h2>
+    <p class="lede">Come by for a fitting or a fresh piercing — friendly help, no appointment needed.</p>
+    <div class="svcs" id="svc-row"></div>
+  </div>
+</section>
+
+<!-- ===================== ORDER / CONTACT BAND ==================== -->
+<section class="section order grain" id="order">
+  <div class="wrap">
+    <div class="eyebrow">No checkout, just chat</div>
+    <h2 class="reveal-h"><span class="mask"><span>Message us to order</span></span></h2>
+    <p class="lede">Tell us the piece you love on WhatsApp — we'll confirm the price, hold it, and arrange pickup or delivery.</p>
+    <div class="ctas">
+      <a class="btn btn-pink" id="wa-main" href="#" target="_blank" rel="noopener">Order on WhatsApp</a>
+      <a class="ig" id="ig-link" href="#" target="_blank" rel="noopener">Instagram</a>
+    </div>
+    <div class="loc" id="loc-line"></div>
+  </div>
+</section>
+
+<!-- ============================= FOOTER ========================== -->
+<footer class="grain">
+  <div class="mark gold">Naturale Charms</div>
+  <div class="materials">Sterling silver · genuine pearls · cubic zirconia &amp; crystal · jade &amp; emerald · 14K gold plated</div>
+  <div class="fine">© Naturale Charms · Kuala Lumpur</div>
+</footer>
+
+<script>
+window.addEventListener('DOMContentLoaded', function(){
+  const { waLink, IG_URL, KIOSK_LOCATION, CATEGORIES, PRODUCTS, HERO_PIECES, SERVICES, MATERIALS } = window.NC;
+  const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/(^-|-$)/g,'');
+  const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const FINE = matchMedia('(pointer:fine)').matches;
+  const gsap = window.gsap, ScrollTrigger = window.ScrollTrigger;
+  if (gsap && ScrollTrigger) gsap.registerPlugin(ScrollTrigger);
+
+  /* ===================== render data-driven content ===================== */
+
+  // Hero pieces as <img> slots
+  const container = document.getElementById('pieces');
+  const pieces = HERO_PIECES.map(d => {
+    const el = document.createElement('div');
+    el.className = 'piece';
+    el.innerHTML = `<div class="drift"><img src="${d.img}" width="${d.w}" alt="${d.alt}"></div>`;
+    container.appendChild(el);
+    return { el, ...d };
+  });
+
+  // Marquee (duplicated once for a seamless -50% loop)
+  const one = MATERIALS.map(m => `<span class="item gold">${m}</span><span class="dot">·</span>`).join('');
+  document.getElementById('marquee-track').innerHTML = one + one;
+
+  // Category row
+  document.getElementById('cat-row').innerHTML = CATEGORIES.map(c =>
+    `<a class="cat" href="#cat-${slug(c)}">${c}</a>`).join('');
+
+  // Catalog grouped by category
+  const badgeClass = b => ({Bestseller:'bestseller', New:'new', Sale:'sale'}[b] || '');
+  const cardHTML = p => `
+    <article class="cardp">
+      <div class="thumb">
+        ${p.badge ? `<span class="badge ${badgeClass(p.badge)}">${p.badge}</span>` : ''}
+        <img src="${p.img}" alt="${p.name}" loading="lazy">
+      </div>
+      <div class="body">
+        <div class="name">${p.name}</div>
+        <div class="row">
+          <span class="price">RM ${p.priceRM}</span>
+          <a class="ask" href="${waLink(p.name)}" target="_blank" rel="noopener">Order</a>
+        </div>
+      </div>
+    </article>`;
+  document.getElementById('catalog-body').innerHTML = CATEGORIES.map(cat => {
+    const items = PRODUCTS.filter(p => p.category === cat);
+    if (!items.length) return '';
+    return `<div class="cat-block" id="cat-${slug(cat)}">
+      <h3 class="cat-head">${cat}</h3>
+      <div class="grid">${items.map(cardHTML).join('')}</div>
+    </div>`;
+  }).join('');
+
+  // Services
+  document.getElementById('svc-row').innerHTML = SERVICES.map(s =>
+    `<div class="svc"><h3>${s.title}</h3><p>${s.desc}</p></div>`).join('');
+
+  // Contact links
+  document.getElementById('wa-main').href = waLink();
+  const igEl = document.getElementById('ig-link');
+  igEl.href = IG_URL;
+  if (IG_URL === '#') igEl.style.display = 'none';
+  document.getElementById('loc-line').textContent = KIOSK_LOCATION;
+
+  /* ===================== hero motion ===================== */
+  const debugOn = new URLSearchParams(location.search).has('debug');
+  const debugEl = document.getElementById('debug');
+  if (debugOn) debugEl.style.display = 'block';
+  const hint = document.getElementById('scroll-hint');
+  const ease = t => 1 - Math.pow(1 - t, 3);
+
+  // Position pieces for a given assembly progress (0=scattered, 1=settled) + parallax.
+  let mx=0,my=0,tx=0,ty=0, scrollP=0, heroInView=true;
+  let _pp=-1, _pmx=0, _pmy=0; // dirty-check: skip DOM writes when nothing changed
+  function place(p, withParallax){
+    const e = ease(p);
+    const vw = innerWidth, vh = innerHeight, mob = vw < 700;
+    if (withParallax){ mx += (tx-mx)*0.06; my += (ty-my)*0.06; }
+    // Skip the 12 style mutations if scroll progress and parallax offset haven't changed
+    if (Math.abs(p-_pp)<0.0001 && Math.abs(mx-_pmx)<0.0005 && Math.abs(my-_pmy)<0.0005) return;
+    _pp=p; _pmx=mx; _pmy=my;
+    pieces.forEach(d => {
+      const x = (d.sx + (d.ex-d.sx)*e)/100*vw;
+      const y = (d.sy + (d.ey-d.sy)*e)/100*vh;
+      const par = mob ? 6 : 26;
+      const px = withParallax ? mx*par*d.depth : 0;
+      const py = withParallax ? my*par*d.depth*.7 : 0;
+      const rot = d.rot*(1 - e*0.7);
+      const sc = (mob ? 0.62 : 1) * (0.9 + 0.1*e);
+      d.el.style.transform = `translate(${x+px}px,${y+py}px) rotate(${rot}deg) scale(${sc})`;
+      d.el.style.opacity = 0.72 + 0.28*e;
+    });
+    if (debugOn) debugEl.textContent = 'p = ' + p.toFixed(3);
+  }
+
+  if (RM || !gsap || !ScrollTrigger){
+    // Static, fully-usable fallback: settled hero, no pin, no smooth scroll.
+    document.querySelector('.stage').style.height = '100vh';
+    place(1, false);
+    hint.classList.add('hide');
+    document.querySelectorAll('.hero-sub,.hero-cta,.kicker,.l1,.l2').forEach(el=>el.style.opacity=1);
+    return;
+  }
+
+  // §5a rule 5: parallax is a single mousemove listener, lerped in the ticker, and
+  // fully disabled below 700px (and on coarse pointers).
+  const parallaxOn = () => FINE && innerWidth >= 700;
+  if (FINE) addEventListener('mousemove', e => { tx=(e.clientX/innerWidth-.5); ty=(e.clientY/innerHeight-.5); });
+
+  // Lenis inertia scrolling wired into GSAP's ticker + ScrollTrigger.
+  const lenis = new Lenis({ lerp:0.15, smoothWheel:true, wheelMultiplier:1, syncTouch:false });
+  lenis.on('scroll', ScrollTrigger.update);
+  gsap.ticker.add(t => lenis.raf(t*1000));
+  gsap.ticker.lagSmoothing(0);
+
+  // Pin the hero and drive assembly progress from scroll (ScrollTrigger, per §3).
+  place(0, false);
+  ScrollTrigger.create({
+    trigger:'#stage', start:'top top', end:'bottom bottom', pin:'#hero', pinSpacing:false,
+    onUpdate: self => {
+      scrollP = Math.min(1, self.progress / 0.72); // assemble by ~72%, then dwell
+      hint.classList.toggle('hide', self.progress > 0.05);
+    },
+    // Stop the per-frame place() calls when the hero is not visible — kills 12 style
+    // mutations/frame that were firing all the way through the catalog and services.
+    onLeave:      () => { heroInView = false; },
+    onEnterBack:  () => { heroInView = true; _pp = -1; }, // force redraw on re-entry
+  });
+  // §5a rule 3: ONE animation loop — this and lenis.raf are the only ticker adds; no rAF anywhere.
+  // Guard: skip entirely when hero is offscreen; dirty-check inside place() catches the rest.
+  gsap.ticker.add(() => { if (heroInView) place(scrollP, parallaxOn()); });
+
+  // Fix: programmatic scroll-to-top (browser back, lenis.scrollTo(0), anchor clicks) can jump
+  // the scroll position without the dirty-check seeing a change. Force a full redraw on any
+  // scroll that lands near the top (scrollend), and on browser history navigation (popstate).
+  const forceRedraw = () => { heroInView = true; _pp = -1; ScrollTrigger.refresh(); };
+  addEventListener('popstate', forceRedraw);
+  document.addEventListener('scrollend', () => { if (scrollY < 50) forceRedraw(); });
+
+  /* ===================== hero intro (mask reveal: lines → sub → CTA) ===================== */
+  gsap.set(['.l1','.l2','#hero-kicker','#hero-sub','#hero-cta'], {yPercent:120, opacity:0});
+  gsap.timeline({ defaults:{ ease:'power3.out', duration:1.0 } })
+    .to('#hero-kicker', { yPercent:0, opacity:1, duration:.8 }, .1)
+    .to('.l1', { yPercent:0, opacity:1 }, .2)
+    .to('.l2', { yPercent:0, opacity:1 }, .32)   // ~120ms after line 1
+    .to('#hero-sub', { yPercent:0, opacity:1, duration:.9 }, .6)
+    .to('#hero-cta', { yPercent:0, opacity:1, duration:.9 }, .72);
+
+  /* ===================== section headline mask reveals ===================== */
+  gsap.utils.toArray('.reveal-h .mask > span').forEach(el => {
+    gsap.from(el, {
+      yPercent:120, duration:1.0, ease:'power3.out',
+      scrollTrigger:{ trigger:el, start:'top 85%', once:true }
+    });
+  });
+
+  /* ===================== marquee seamless loop ===================== */
+  gsap.to('#marquee-track', { xPercent:-50, repeat:-1, duration:24, ease:'none' });
+
+  /* ===================== catalog: stagger-up + price stamp ===================== */
+  ScrollTrigger.batch('.cardp', {
+    start:'top 88%',
+    onEnter: batch => {
+      // All cards in the row rise together (y NOT staggered — staggering y offsets
+      // sibling cards during animation, visually misaligning each row).
+      // Opacity staggers independently to keep the cascading-in feel.
+      gsap.from(batch, {y:24, duration:.9, ease:'power3.out'});
+      gsap.from(batch, {opacity:0, duration:.7, ease:'power3.out', stagger:0.08});
+      gsap.from(batch.map(c => c.querySelector('.price')), {
+        scale:1.15, duration:.7, ease:'back.out(2)', stagger:0.08, delay:.25
+      });
+    },
+    once:true
+  });
+
+  /* ===================== services stagger ===================== */
+  ScrollTrigger.batch('.svc', {
+    start:'top 88%',
+    onEnter: batch => gsap.from(batch, { y:30, opacity:0, duration:.9, ease:'power3.out', stagger:0.08 }),
+    once:true
+  });
+
+  /* ===================== desktop custom cursor (§5a rule 8) ===================== */
+  if (FINE){
+    const cur = document.getElementById('cursor');
+    // Start off-screen so it's never parked at the (0,0) corner before first move.
+    gsap.set(cur,{xPercent:-50,yPercent:-50,x:-100,y:-100});
+    const xTo = gsap.quickTo(cur,'x',{duration:.3,ease:'power3'});
+    const yTo = gsap.quickTo(cur,'y',{duration:.3,ease:'power3'});
+    addEventListener('mousemove', e => { cur.classList.add('on'); xTo(e.clientX); yTo(e.clientY); });
+    // Hide the ring when the pointer leaves the window or the tab loses focus,
+    // so it never lingers parked over a section.
+    document.addEventListener('mouseleave', () => cur.classList.remove('on'));
+    addEventListener('blur', () => cur.classList.remove('on'));
+    // Grow = GSAP scale (transform) + a bg tint class — no width/height animation.
+    document.querySelectorAll('a,.cardp,.cat,.btn,.ig').forEach(el => {
+      el.addEventListener('mouseenter',()=>{ cur.classList.add('grow'); gsap.to(cur,{scale:2,duration:.25,ease:'power3',overwrite:'auto'}); });
+      el.addEventListener('mouseleave',()=>{ cur.classList.remove('grow'); gsap.to(cur,{scale:1,duration:.25,ease:'power3',overwrite:'auto'}); });
+    });
+  }
+
+  // Recompute pin/trigger positions once fonts + layout settle.
+  ScrollTrigger.refresh();
+});
+</script>
+</body>
+</html>
